@@ -1,59 +1,322 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#7a1f33">
-  <title>רמנגאר · השבוע ברמנגאר</title>
-  <link rel="stylesheet" href="css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TABLAO REMANGAR – כניסה 24.12.26</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#111;color:#fff;min-height:100vh;padding-bottom:40px}
+header{background:#000;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #c41e1e;position:sticky;top:0;z-index:50}
+.hdr-left .title{font-size:17px;font-weight:bold}.hdr-left .sub{font-size:11px;color:#aaa;margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#333;margin-bottom:2px}
+.stat{background:#1a1a1a;padding:14px;text-align:center}
+.stat-num{font-size:32px;font-weight:bold;line-height:1}
+.stat-num.green{color:#22c55e}.stat-num.white{color:#fff}
+.stat-label{font-size:11px;color:#888;margin-top:4px}
+#offline-banner{display:none;background:#7c3a00;color:#ffd;padding:8px 16px;font-size:12px;text-align:center}
+/* tabs */
+.tabs{display:flex;background:#000;border-bottom:1px solid #333}
+.tab{flex:1;padding:12px;text-align:center;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom-color:#c41e1e}
+.panel{display:none;padding:16px}.panel.active{display:block}
+/* scanner */
+#scan-btn{width:100%;background:#c41e1e;color:#fff;border:none;border-radius:8px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:12px}
+#reader{width:100%;max-width:400px;margin:0 auto 12px}
+video{border-radius:8px;width:100%}
+.manual-row{display:flex;gap:8px;align-items:center}
+.manual-row input{flex:1;background:#222;border:1px solid #444;color:#fff;border-radius:6px;padding:10px;font-size:14px;direction:ltr;text-align:center}
+.manual-row button{background:#333;color:#fff;border:none;border-radius:6px;padding:10px 16px;cursor:pointer;font-size:14px;white-space:nowrap}
+/* guest list */
+.search-wrap{margin-bottom:12px}
+.search-wrap input{width:100%;background:#222;border:1px solid #444;color:#fff;border-radius:6px;padding:10px;font-size:14px}
+.filter-row{display:flex;gap:8px;margin-bottom:12px}
+.filter-btn{flex:1;background:#222;color:#aaa;border:1px solid #333;border-radius:6px;padding:7px;font-size:12px;cursor:pointer;text-align:center}
+.filter-btn.active{background:#c41e1e;color:#fff;border-color:#c41e1e}
+.guest-card{background:#1a1a1a;border-radius:8px;margin-bottom:8px;overflow:hidden;border:1px solid #2a2a2a}
+.guest-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer}
+.g-name{font-size:15px;font-weight:bold}
+.g-badge{font-size:12px;padding:3px 10px;border-radius:12px;background:#333;color:#aaa}
+.g-badge.all{background:#166534;color:#86efac}
+.g-badge.part{background:#713f12;color:#fcd34d}
+.guest-body{border-top:1px solid #222;padding:12px 14px;display:none}
+.guest-body.open{display:block}
+.ticket-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1f1f1f}
+.ticket-row:last-child{border-bottom:none}
+.ticket-id{font-size:13px;color:#aaa;direction:ltr}
+.ticket-status{display:flex;gap:6px;align-items:center}
+.ts-label{font-size:11px;color:#888}
+.btn-scan{background:#166534;color:#86efac;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+.btn-unscan{background:#3f1515;color:#fca5a5;border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer}
+/* modal */
+#result-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;align-items:center;justify-content:center}
+#result-modal.show{display:flex}
+.result-card{background:#1a1a1a;border-radius:14px;padding:28px 24px;width:92%;max-width:380px;text-align:center;border:2px solid #333}
+.result-card.ok{border-color:#22c55e}.result-card.err{border-color:#c41e1e}.result-card.warn{border-color:#f59e0b}
+.res-icon{font-size:52px;margin-bottom:12px}
+.res-name{font-size:21px;font-weight:bold;margin-bottom:6px}
+.res-info{font-size:13px;color:#aaa;margin-bottom:18px;line-height:1.5}
+.res-btn{background:#333;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;cursor:pointer;width:100%}
+/* arrived tab */
+.arrived-list .arrived-item{background:#0f2017;border:1px solid #166534;border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.ai-name{font-size:14px;font-weight:bold;color:#86efac}
+.ai-time{font-size:11px;color:#4ade80}
+.ai-id{font-size:11px;color:#555;margin-top:2px;direction:ltr}
+.btn-unscan-sm{background:#3f1515;color:#fca5a5;border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer}
+</style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="demo-banner" role="note"><b>הדגמה מקומית</b> • השינויים נשמרים בדפדפן הזה בלבד</div>
-    <div class="topbar">
-      <a class="brand" href="#home" aria-label="רמנגאר – למסך הבית"><span class="brand-mark">ר</span><span>רמנגאר<small>מערכת ניהול</small></span></a>
-      <span class="spacer"></span>
-      <button class="user-btn" type="button" data-action="user-menu" aria-label="החלפת משתמשת להדגמה">
-        <span class="avatar" id="user-av"></span><span id="user-name"></span>
-      </button>
-      <a class="icon-btn" href="#settings" aria-label="הגדרות" title="הגדרות">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
-      </a>
-    </div>
-  </header>
+<header>
+  <div class="hdr-left"><div class="title">TABLAO REMANGAR</div><div class="sub">24.12.2026 | 20:30</div></div>
+</header>
+<div id="offline-banner">⚠ אין חיבור ל-Firebase – שמירה מקומית בלבד</div>
+<div class="stats">
+  <div class="stat"><div class="stat-num green" id="cnt-arrived">0</div><div class="stat-label">הגיעו</div></div>
+  <div class="stat"><div class="stat-num white" id="cnt-pending">42</div><div class="stat-label">טרם הגיעו</div></div>
+</div>
 
-  <div class="layout">
-    <nav class="sidenav" aria-label="ניווט ראשי">
-      <div class="nav-title">עבודה יומיומית</div>
-      <a class="navlink" data-route="home" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>השבוע ברמנגאר</a>
-      <a class="navlink" data-route="tasks" href="#tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>משימות</a>
-      <a class="navlink" data-route="calendar" href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>לוח שנה</a>
-      <a class="navlink" data-route="productions" href="#productions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14.6 8.6 20.5 9.3 16.1 13.3 17.3 19.2 12 16.2 6.7 19.2 7.9 13.3 3.5 9.3 9.4 8.6Z"/></svg>הפקות</a>
-      <a class="navlink" data-route="school" href="#school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/><path d="M21.5 9v5"/></svg>בית הספר</a>
-      <div class="sep"></div>
-      <div class="nav-title">ניהול</div>
-      <a class="navlink" data-route="settings" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>הגדרות ומאגר</a>
-    </nav>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('scan',this)">📷 סריקה</div>
+  <div class="tab" onclick="switchTab('guests',this)">👥 אורחים</div>
+  <div class="tab" onclick="switchTab('arrived',this)">✅ הגיעו</div>
+</div>
 
-    <main id="view" tabindex="-1"></main>
+<!-- SCAN TAB -->
+<div class="panel active" id="tab-scan">
+  <button id="scan-btn" onclick="startScan()">📷 פתחי מצלמה לסריקה</button>
+  <div id="reader"></div>
+  <div class="manual-row">
+    <input id="manual-input" placeholder="הזיני מספר כרטיס: 0001-01" oninput="this.value=this.value.toUpperCase()">
+    <button onclick="checkManual()">בדקי</button>
   </div>
+</div>
 
-  <nav class="bottomnav" aria-label="ניווט ראשי">
-    <a class="navlink" data-route="home" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>השבוע</a>
-    <a class="navlink" data-route="tasks" href="#tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>משימות</a>
-    <a class="navlink" data-route="calendar" href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>יומן</a>
-    <a class="navlink" data-route="productions" href="#productions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14.6 8.6 20.5 9.3 16.1 13.3 17.3 19.2 12 16.2 6.7 19.2 7.9 13.3 3.5 9.3 9.4 8.6Z"/></svg>הפקות</a>
-    <a class="navlink" data-route="school" href="#school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/><path d="M21.5 9v5"/></svg>בית הספר</a>
-  </nav>
+<!-- GUESTS TAB -->
+<div class="panel" id="tab-guests">
+  <div class="search-wrap"><input id="search-input" placeholder="חפשי שם..." oninput="renderGuests(this.value)"></div>
+  <div class="filter-row">
+    <div class="filter-btn active" id="f-all" onclick="setFilter('all')">הכל</div>
+    <div class="filter-btn" id="f-pending" onclick="setFilter('pending')">טרם הגיעו</div>
+    <div class="filter-btn" id="f-arrived" onclick="setFilter('arrived')">הגיעו</div>
+  </div>
+  <div id="guest-list"></div>
+</div>
 
-  <div id="modal-root"></div>
-  <div id="toast-root" class="toast-wrap" aria-live="polite"></div>
+<!-- ARRIVED TAB -->
+<div class="panel" id="tab-arrived">
+  <div id="arrived-list" class="arrived-list"></div>
+</div>
 
-  <noscript><p style="padding:20px">יש לאפשר JavaScript כדי להשתמש במערכת.</p></noscript>
-  <!-- סדר הטעינה: נתוני פתיחה → לוגיקה עסקית → גישה לנתונים → ממשק -->
-  <script src="js/seed.js"></script>
-  <script src="js/model.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/app.js"></script>
+<!-- MODAL -->
+<div id="result-modal">
+  <div class="result-card" id="result-card">
+    <div class="res-icon" id="res-icon"></div>
+    <div class="res-name" id="res-name"></div>
+    <div class="res-info" id="res-info"></div>
+    <button class="res-btn" onclick="closeResult()">סגור</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const FIREBASE_URL = "https://tablao-remangar-default-rtdb.firebaseio.com";
+const FIREBASE_PATH = "scanned_tablao241226";
+const STORAGE_KEY = "tablao_241226_scanned";
+let TOTAL = 0;
+const GUESTS_PATH = "guests_tablao241226";
+const GUESTS_KEY = "tablao_241226_guests";
+let GUESTS = [{"name": "ליאור נחמד", "tickets": ["0001-01"]}, {"name": "שני סמואל", "tickets": ["0002-01", "0002-02"]}, {"name": "רביטל ניסן כהן", "tickets": ["0003-01"]}, {"name": "Sarah Auzas", "tickets": ["0004-01", "0004-02"]}, {"name": "אודליה שלו", "tickets": ["0005-01", "0005-02"]}, {"name": "יוגב הנדל", "tickets": ["0006-01"]}, {"name": "נוגה מור-חביליו", "tickets": ["0007-01"]}, {"name": "מיכל ארז", "tickets": ["0008-01", "0008-02", "0008-03"]}, {"name": "עדינה טנא", "tickets": ["0009-01", "0009-02"]}, {"name": "הילה שפיצר", "tickets": ["0010-01"]}, {"name": "Mili Monique Ankhari", "tickets": ["0011-01"]}, {"name": "אפרת נכטיילר", "tickets": ["0012-01"]}, {"name": "נעמה ברטוב", "tickets": ["0013-01"]}, {"name": "נועה אסקין אבנרי", "tickets": ["0014-01"]}, {"name": "מרב בן שושן", "tickets": ["0015-01", "0015-02", "0015-03", "0015-04"]}, {"name": "בר אדרי", "tickets": ["0016-01"]}, {"name": "נטליה קולטניוק", "tickets": ["0017-01", "0017-02"]}, {"name": "כהן שימחה", "tickets": ["0018-01"]}, {"name": "יוספה יעקובוביץ", "tickets": ["0019-01"]}, {"name": "יעל דסטה", "tickets": ["0020-01"]}, {"name": "אבי ניסן כהן", "tickets": ["0021-01", "0021-02"]}, {"name": "ירדנה תמם", "tickets": ["0022-01", "0022-02"]}, {"name": "לירון לוי", "tickets": ["0023-01"]}, {"name": "יוסף יפה", "tickets": ["0024-01", "0024-02", "0024-03"]}, {"name": "קריסטה אסטרחן", "tickets": ["0025-01", "0025-02"]}, {"name": "דנה ארדון סויסה", "tickets": ["0026-01"]}, {"name": "יהלי-צוף סלומן", "tickets": ["0027-01"]}];
+
+let ticketMap = {};
+function rebuildGuests() {
+  ticketMap = {};
+  GUESTS.forEach(g => g.tickets.forEach(t => ticketMap[t] = g));
+  TOTAL = GUESTS.reduce((n,g)=>n+g.tickets.length,0);
+}
+function applyGuestList(d) {
+  if(!d) return false;
+  const list = (Array.isArray(d) ? d : Object.keys(d).sort().map(k=>d[k])).filter(g=>g && g.name && g.tickets);
+  if(!list.length) return false;
+  GUESTS = list; rebuildGuests(); return true;
+}
+async function loadGuests() {
+  try { applyGuestList(JSON.parse(localStorage.getItem(GUESTS_KEY)||'null')); } catch(e) {}
+  try {
+    const r = await fetch(`${FIREBASE_URL}/${GUESTS_PATH}.json`);
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(applyGuestList(d)) { try { localStorage.setItem(GUESTS_KEY, JSON.stringify(GUESTS)); } catch(e) {} }
+  } catch(e) {}
+}
+rebuildGuests();
+
+let scanned = {};
+let scanner = null, scanning = false;
+let guestFilter = 'all';
+
+function loadLocal() {
+  try { scanned = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); } catch(e) { scanned={}; }
+}
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(scanned)); } catch(e) {}
+}
+async function fbLoad() {
+  try {
+    const r = await fetch(`${FIREBASE_URL}/${FIREBASE_PATH}.json`);
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(d) Object.assign(scanned, d);
+    document.getElementById('offline-banner').style.display='none';
+  } catch(e) {
+    document.getElementById('offline-banner').style.display='block';
+  }
+}
+async function fbSet(id, data) {
+  try { await fetch(`${FIREBASE_URL}/${FIREBASE_PATH}/${id}.json`,{method:'PUT',body:JSON.stringify(data)}); } catch(e) {}
+}
+async function fbDel(id) {
+  try { await fetch(`${FIREBASE_URL}/${FIREBASE_PATH}/${id}.json`,{method:'DELETE'}); } catch(e) {}
+}
+
+function markTicket(ticketId) {
+  const guest = ticketMap[ticketId];
+  if(!guest) return showResult('err','❌','כרטיס לא מוכר',`מספר: ${ticketId}`);
+  if(scanned[ticketId]) return showResult('warn','⚠️',guest.name,`כבר נסרק קודם!<br>מספר: ${ticketId}<br><small>${new Date(scanned[ticketId].time).toLocaleTimeString('he-IL')}</small>`);
+  const data = {name:guest.name, time:new Date().toISOString()};
+  scanned[ticketId] = data; saveLocal(); fbSet(ticketId, data);
+  updateStats(); renderGuests(); renderArrived();
+  const a = guest.tickets.filter(t=>scanned[t]).length;
+  showResult('ok','✅',guest.name,`${ticketId}<br>${a}/${guest.tickets.length} כרטיסים הגיעו`);
+}
+
+function unscanTicket(ticketId) {
+  if(!scanned[ticketId]) return;
+  delete scanned[ticketId]; saveLocal(); fbDel(ticketId);
+  updateStats(); renderGuests(); renderArrived();
+  showResult('ok','↩️','בוטל',`הכרטיס ${ticketId} בוטל`);
+}
+
+function updateStats() {
+  const a = Object.keys(scanned).length;
+  document.getElementById('cnt-arrived').textContent = a;
+  document.getElementById('cnt-pending').textContent = TOTAL - a;
+}
+
+function showResult(type, icon, name, info) {
+  document.getElementById('result-card').className = 'result-card ' + type;
+  document.getElementById('res-icon').textContent = icon;
+  document.getElementById('res-name').textContent = name;
+  document.getElementById('res-info').innerHTML = info;
+  document.getElementById('result-modal').classList.add('show');
+  if(type==='ok') setTimeout(closeResult, 2200);
+}
+function closeResult() {
+  document.getElementById('result-modal').classList.remove('show');
+}
+
+function startScan() {
+  if(scanning) {
+    scanning=false;
+    if(scanner) { scanner.stop().catch(()=>{}); scanner=null; }
+    document.getElementById('reader').innerHTML='';
+    document.getElementById('scan-btn').textContent='📷 פתחי מצלמה לסריקה';
+    return;
+  }
+  scanning=true;
+  document.getElementById('scan-btn').textContent='⏹ עצרי סריקה';
+  scanner = new Html5Qrcode("reader");
+  scanner.start({facingMode:"environment"},{fps:10,qrbox:220},
+    qr => { const p=qr.split('|'); markTicket(p.length>=2?p[1]:qr); },
+    ()=>{}
+  ).catch(()=>{ document.getElementById('scan-btn').textContent='📷 פתחי מצלמה לסריקה'; scanning=false; });
+}
+
+function checkManual() {
+  const v = document.getElementById('manual-input').value.trim();
+  if(v) { markTicket(v); document.getElementById('manual-input').value=''; }
+}
+document.getElementById('manual-input').addEventListener('keydown',e=>{ if(e.key==='Enter') checkManual(); });
+
+function setFilter(f) {
+  guestFilter=f;
+  ['all','pending','arrived'].forEach(x=>document.getElementById('f-'+x).classList.toggle('active',x===f));
+  renderGuests(document.getElementById('search-input').value);
+}
+
+function toggleBody(id) {
+  const el=document.getElementById('gb-'+id);
+  el.classList.toggle('open');
+}
+
+function renderGuests(q='') {
+  const list = document.getElementById('guest-list');
+  let filtered = GUESTS.filter(g => !q || g.name.includes(q) || g.name.toLowerCase().includes(q.toLowerCase()));
+  if(guestFilter==='pending') filtered = filtered.filter(g=>g.tickets.some(t=>!scanned[t]));
+  if(guestFilter==='arrived') filtered = filtered.filter(g=>g.tickets.some(t=>scanned[t]));
+  list.innerHTML = filtered.map((g,i) => {
+    const a = g.tickets.filter(t=>scanned[t]).length;
+    const all = a===g.tickets.length && g.tickets.length>0;
+    const badge = all ? `<span class="g-badge all">${a}/${g.tickets.length} ✓</span>`
+                      : a>0 ? `<span class="g-badge part">${a}/${g.tickets.length}</span>`
+                             : `<span class="g-badge">${g.tickets.length} כרטיסים</span>`;
+    const rows = g.tickets.map(t => {
+      const done = !!scanned[t];
+      const time = done ? new Date(scanned[t].time).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) : '';
+      return `<div class="ticket-row">
+        <div>
+          <div class="ticket-id">${t}</div>
+          ${done?`<div style="font-size:11px;color:#4ade80">הגיע/ה ${time}</div>`:'<div style="font-size:11px;color:#666">טרם הגיע/ה</div>'}
+        </div>
+        <div class="ticket-status">
+          ${done
+            ? `<button class="btn-unscan" onclick="unscanTicket('${t}');event.stopPropagation()">בטל סריקה</button>`
+            : `<button class="btn-scan" onclick="markTicket('${t}');event.stopPropagation()">סמן הגיע/ה</button>`
+          }
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="guest-card">
+      <div class="guest-head" onclick="toggleBody(${i})">
+        <div class="g-name" style="color:${all?'#86efac':'#fff'}">${g.name}</div>
+        ${badge}
+      </div>
+      <div class="guest-body" id="gb-${i}">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderArrived() {
+  const list = document.getElementById('arrived-list');
+  const entries = Object.entries(scanned).sort((a,b)=>new Date(b[1].time)-new Date(a[1].time));
+  if(!entries.length) { list.innerHTML='<div style="text-align:center;color:#555;padding:40px">טרם הגיעו אורחים</div>'; return; }
+  list.innerHTML = entries.map(([id,data]) => `
+    <div class="arrived-item">
+      <div>
+        <div class="ai-name">${data.name}</div>
+        <div class="ai-id">${id}</div>
+        <div class="ai-time">${new Date(data.time).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <button class="btn-unscan-sm" onclick="unscanTicket('${id}')">בטל</button>
+    </div>`).join('');
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='arrived') renderArrived();
+  if(name==='guests') renderGuests(document.getElementById('search-input').value);
+}
+
+async function init() {
+  loadLocal();
+  await loadGuests();
+  await fbLoad();
+  updateStats();
+  renderGuests();
+}
+init();
+</script>
 </body>
 </html>
